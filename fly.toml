@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────
+# Fly.io configuration for Bulk Emails Bot
+# Run:  fly launch  (first time)
+#       fly deploy  (subsequent updates)
+# ─────────────────────────────────────────────────────────────
+
+app = "bulk-emails-bot"          # CHANGE THIS — must be globally unique on Fly
+primary_region = "jnb"           # Johannesburg. Or: fra (Frankfurt), iad (US east), lhr (London)…
+
+[build]
+  dockerfile = "Dockerfile"
+
+# Persistent volume so the SQLite DB survives redeploys.
+[[mounts]]
+  source = "bulk_emails_data"
+  destination = "/data"
+
+[env]
+  WEBHOOK_PORT = "8080"
+  # PUBLIC_BASE_URL is set automatically below
+  # All secrets (BOT_TOKEN, FLW_SECRET_KEY, GOOGLE_*) → use `fly secrets set …`
+
+# HTTPS endpoint Fly gives you automatically: https://<app-name>.fly.dev
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines  = false    # ← keep always-on so Telegram polling never dies
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 100
+
+# Tiny always-on VM. Plenty for this bot — bump if you scale.
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256

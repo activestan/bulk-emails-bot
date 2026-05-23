@@ -1,0 +1,13 @@
+.env
+*.db
+__pycache__
+.venv
+venv
+.git
+.gitignore
+*.pyc
+.DS_Store
+.idea
+.vscode
+README.md
+DEPLOY.md
